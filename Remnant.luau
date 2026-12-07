@@ -1,5 +1,5 @@
 if not writefile then
-    warn("❌ Executor not support writefile.")
+    warn("❌ Executor не поддерживает writefile.")
     return
 end
 
@@ -713,9 +713,24 @@ connectSignal(RunService.Heartbeat, function()
                 a = { ctx = ctx, refresh = t + RIG_REFRESH_SECONDS }
                 actors[key] = a
                 if not data.actors[key] then
+                    local modelPivot = ch:GetPivot()
+                    local initialParts = {}
+                    for partName, node in pairs(ctx.parts) do
+                        local partFrame = node:IsA("Bone") and node.TransformedWorldCFrame or node.CFrame
+                        local partPivot = node:IsA("BasePart") and node:GetPivot() or partFrame
+                        initialParts[partName] = {
+                            pos = encodeVector(partFrame.Position, 6),
+                            rot = encodeRotation(partFrame, 6),
+                            pivot_pos = encodeVector(partPivot.Position, 6),
+                            pivot_rot = encodeRotation(partPivot, 6),
+                        }
+                    end
                     table.insert(data.actorOrder, key)
                     data.actors[key] =
-                        { rigType = ctx.rigType, root = ctx.root, rest = {}, kind = target.kind }
+                        { rigType = ctx.rigType, root = ctx.root, rest = {}, kind = target.kind,
+                            object = { name = ch.Name, class = ch.ClassName,
+                                pos = encodeVector(modelPivot.Position, 6), rot = encodeRotation(modelPivot, 6),
+                                parts = initialParts } }
                 end
                 for name, info in pairs(ctx.rest) do
                     if not data.actors[key].rest[name] then
