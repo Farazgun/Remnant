@@ -1,5 +1,5 @@
 if not writefile then
-    warn("❌ Executor не поддерживает writefile.")
+    warn("❌ Executor not support writefile.")
     return
 end
 
